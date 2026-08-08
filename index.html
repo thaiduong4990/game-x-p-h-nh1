@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Xếp Hình 6x6</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f4f6f8;
+      padding: 20px;
+      margin: 0;
+    }
+    h2 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+    #controls {
+      margin-bottom: 20px;
+    }
+    input[type="file"] {
+      padding: 10px;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    /* Khung chứa game 6x6, tổng kích thước 600px + 12px gap = 612px */
+    #puzzle-container {
+      display: grid;
+      grid-template-columns: repeat(6, 100px);
+      grid-template-rows: repeat(6, 100px);
+      gap: 2px;
+      justify-content: center;
+      margin: 20px auto;
+      background: #2c3e50;
+      padding: 4px;
+      width: 610px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    .tile {
+      width: 100px;
+      height: 100px;
+      cursor: pointer;
+      box-sizing: border-box;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      transition: transform 0.1s, border-color 0.1s;
+    }
+    .tile:hover {
+      opacity: 0.9;
+    }
+    .selected {
+      border: 3px solid #00ffcc !important;
+      transform: scale(1.03);
+      z-index: 10;
+    }
+    #message {
+      font-size: 18px;
+      font-weight: bold;
+      color: #27ae60;
+      margin-top: 15px;
+      height: 25px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Trò Chơi Xếp Hình 6x6 (36 Mảnh)</h2>
+  <div id="controls">
+    <input type="file" id="upload" accept="image/*">
+  </div>
+
+  <div id="puzzle-container"></div>
+  <div id="message"></div>
+
+  <script>
+    const container = document.getElementById('puzzle-container');
+    const upload = document.getElementById('upload');
+    const messageDiv = document.getElementById('message');
+
+    const gridSize = 6;  // Lưới 6x6 (36 mảnh)
+    const tileSize = 100; // Mỗi mảnh có kích thước 100x100px
+
+    let tiles = [];
+    let selectedTile = null;
+
+    upload.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      messageDiv.innerText = '';
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      img.onload = () => createPuzzle(img);
+    });
+
+    function createPuzzle(img) {
+      container.innerHTML = '';
+      tiles = [];
+
+      // Cắt ảnh thành 36 mảnh
+      for (let row = 0; row < gridSize; row++) {
+        for (let col = 0; col < gridSize; col++) {
+          const canvas = document.createElement('canvas');
+          canvas.width = tileSize;
+          canvas.height = tileSize;
+          const ctx = canvas.getContext('2d');
+
+          // Lấy góc ảnh tương ứng và vẽ phóng to/thu nhỏ vào ô 100x100
+          ctx.drawImage(
+            img,
+            col * (img.width / gridSize), row * (img.height / gridSize),
+            img.width / gridSize, img.height / gridSize,
+            0, 0, tileSize, tileSize
+          );
+
+          const tileObj = {
+            id: row * gridSize + col,
+            element: canvas
+          };
+
+          canvas.classList.add('tile');
+          canvas.addEventListener('click', () => onTileClick(tileObj));
+          tiles.push(tileObj);
+        }
+      }
+
+      // Xáo trộn 36 mảnh ngẫu nhiên
+      const shuffledTiles = [...tiles].sort(() => Math.random() - 0.5);
+
+      // Hiển thị lên khung chứa
+      shuffledTiles.forEach(tile => container.appendChild(tile.element));
+    }
+
+    function onTileClick(tile) {
+      if (!selectedTile) {
+        // Chọn mảnh đầu tiên
+        selectedTile = tile;
+        tile.element.classList.add('selected');
+      } else if (selectedTile === tile) {
+        // Bỏ chọn nếu bấm lại chính mảnh đó
+        selectedTile.element.classList.remove('selected');
+        selectedTile = null;
+      } else {
+        // Chọn mảnh thứ hai và đổi vị trí
+        swapTiles(selectedTile, tile);
+        selectedTile.element.classList.remove('selected');
+        selectedTile = null;
+
+        checkWin();
+      }
+    }
+
+    function swapTiles(tile1, tile2) {
+      const node1 = tile1.element;
+      const node2 = tile2.element;
+
+      const parent = node1.parentNode;
+      const sibling1 = node1.nextSibling === node2 ? node1 : node1.nextSibling;
+
+      node2.parentNode.insertBefore(node1, node2);
+      parent.insertBefore(node2, sibling1);
+    }
+
+    function checkWin() {
+      const currentOrder = Array.from(container.children);
+      const isWin = tiles.every((tile, index) => currentOrder[index] === tile.element);
+
+      if (isWin) {
+        messageDiv.innerText = '🎉 Chúc mừng anh! Anh đã hoàn thành xuất sắc bức hình 6x6!';
+      }
+    }
+  </script>
+</body>
+</html>

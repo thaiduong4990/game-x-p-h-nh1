@@ -2,23 +2,20 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <!-- Cấu hình cực kỳ quan trọng để Web App chạy mượt trên iOS và vừa khít màn hình -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   
-  <!-- Cấu hình chạy Web App full màn hình trên iOS -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Xếp Hình 6x6">
 
   <title>Game Xếp Hình 6x6</title>
   <style>
-    /* Ngăn chạm giữ hiện menu ngữ cảnh, zoom, scroll ngoài ý muốn */
     * {
       -webkit-touch-callout: none;
       -webkit-user-select: none;
       user-select: none;
       box-sizing: border-box;
-      touch-action: none; /* Ngăn chặn hoàn toàn thao tác cuộn/zoom mặc định */
+      touch-action: none;
     }
 
     body {
@@ -32,11 +29,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      height: 100vh; /* Sử dụng toàn bộ chiều cao màn hình */
-      overflow: hidden; /* Ngăn cuộn toàn trang */
+      height: 100vh;
+      overflow: hidden;
     }
 
-    /* Hiệu chỉnh giao diện cho phần Notch/Dynamic Island của iPhone 14 Pro */
     @supports (padding-top: env(safe-area-inset-top)) {
       body {
         padding-top: env(safe-area-inset-top);
@@ -45,22 +41,48 @@
     }
 
     h2 {
-      margin: 10px 0;
+      margin: 5px 0;
       font-size: 18px;
     }
 
     #controls {
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* KHUNG ẢNH MẪU XEM TRƯỚC (PREVIEW) */
+    #preview-wrapper {
+      display: none; /* Mặc định ẩn khi chưa chọn ảnh */
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    #preview-wrapper span {
+      font-size: 11px;
+      color: #aaa;
+    }
+
+    #preview-img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid #007aff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     }
 
     .file-btn {
       display: inline-block;
-      padding: 8px 16px;
+      padding: 7px 14px;
       background: #007aff;
       color: #fff;
       border-radius: 8px;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
     }
 
@@ -68,32 +90,28 @@
       display: none;
     }
 
-    /* KHUNG GAME CHÍNH: TỰ CO GIÃN THEO MÀN HÌNH */
+    /* KHUNG GAME CHÍNH */
     #puzzle-container {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       grid-template-rows: repeat(6, 1fr);
-      gap: 1.5px; /* Giảm gap cho màn hình nhỏ */
+      gap: 1.5px;
       justify-content: center;
       background: #2c2c2e;
       padding: 3px;
       border-radius: 12px;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
       
-      /* CÔNG THỨC CO GIÃN: 
-         1. Chiều rộng tối đa bằng 94% chiều rộng màn hình (vw) hoặc 94% chiều cao màn hình (vh).
-         2. Max-width để ngăn game bị to quá trên máy tính. */
-      width: 94vw; 
-      height: 94vw;
-      max-width: 480px; 
-      max-height: 480px;
+      width: 88vw; 
+      height: 88vw;
+      max-width: 420px; 
+      max-height: 420px;
     }
 
-    /* Khi xoay ngang điện thoại (hoặc trên màn hình máy tính có chiều cao thấp) */
     @media (orientation: landscape) and (max-height: 500px) {
       #puzzle-container {
-        width: 80vh;
-        height: 80vh;
+        width: 70vh;
+        height: 70vh;
       }
     }
 
@@ -103,12 +121,12 @@
       cursor: pointer;
       border: 1px solid rgba(255, 255, 255, 0.3);
       border-radius: 2px;
-      object-fit: cover; /* Đảm bảo hình ảnh mảnh ghép không bị méo */
+      object-fit: cover;
     }
 
     .selected {
       border: 3px solid #30d158 !important;
-      transform: scale(0.96); /* Hiệu ứng nhấn */
+      transform: scale(0.96);
       z-index: 10;
     }
 
@@ -116,7 +134,7 @@
       font-size: 14px;
       font-weight: bold;
       color: #30d158;
-      margin-top: 10px;
+      margin-top: 8px;
       min-height: 20px;
     }
   </style>
@@ -126,6 +144,12 @@
   <h2>Xếp Hình 6x6</h2>
   
   <div id="controls">
+    <!-- KHUNG HÌNH MẪU HIỂN THỊ Ở ĐÂY -->
+    <div id="preview-wrapper">
+      <span>Ảnh mẫu</span>
+      <img id="preview-img" alt="Ảnh mẫu">
+    </div>
+
     <label for="upload" class="file-btn">📷 Chọn Ảnh</label>
     <input type="file" id="upload" accept="image/*">
   </div>
@@ -137,6 +161,8 @@
     const container = document.getElementById('puzzle-container');
     const upload = document.getElementById('upload');
     const messageDiv = document.getElementById('message');
+    const previewWrapper = document.getElementById('preview-wrapper');
+    const previewImg = document.getElementById('preview-img');
 
     const gridSize = 6;
     let tiles = [];
@@ -147,8 +173,14 @@
       if (!file) return;
 
       messageDiv.innerText = '';
+      const imageUrl = URL.createObjectURL(file);
+
+      // Hiển thị hình mẫu ở phía trên
+      previewImg.src = imageUrl;
+      previewWrapper.style.display = 'flex';
+
       const img = new Image();
-      img.src = URL.createObjectURL(file);
+      img.src = imageUrl;
       img.onload = () => createPuzzle(img);
     });
 
@@ -156,14 +188,12 @@
       container.innerHTML = '';
       tiles = [];
 
-      // Tính kích thước mảnh cắt trên ảnh gốc
       const cropWidth = img.width / gridSize;
       const cropHeight = img.height / gridSize;
 
       for (let row = 0; row < gridSize; row++) {
         for (let col = 0; col < gridSize; col++) {
           const canvas = document.createElement('canvas');
-          // Tăng độ phân giải nội bộ của canvas mảnh ghép để hình ảnh sắc nét trên màn hình Retina
           canvas.width = 200; 
           canvas.height = 200;
           const ctx = canvas.getContext('2d');
@@ -180,14 +210,11 @@
           };
 
           canvas.classList.add('tile');
-          
-          // Sử dụng click event, CSS `touch-action: none` sẽ lo phần tối ưu cảm ứng
           canvas.addEventListener('click', () => onTileClick(tileObj));
           tiles.push(tileObj);
         }
       }
 
-      // Xáo trộn ngẫu nhiên
       const shuffledTiles = [...tiles].sort(() => Math.random() - 0.5);
       shuffledTiles.forEach(tile => container.appendChild(tile.element));
     }

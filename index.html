@@ -1,258 +1,526 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Xếp Hình 6x6">
-
-  <title>Game Xếp Hình 6x6</title>
-  <style>
-    * {
-      -webkit-touch-callout: none;
-      -webkit-user-select: none;
-      user-select: none;
-      box-sizing: border-box;
-      touch-action: none;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      text-align: center;
-      background-color: #121212;
-      color: #ffffff;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    @supports (padding-top: env(safe-area-inset-top)) {
-      body {
-        padding-top: env(safe-area-inset-top);
-        padding-bottom: env(safe-area-inset-bottom);
-      }
-    }
-
-    h2 {
-      margin: 5px 0;
-      font-size: 18px;
-    }
-
-    #controls {
-      margin-bottom: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* KHUNG ẢNH MẪU XEM TRƯỚC (PREVIEW) */
-    #preview-wrapper {
-      display: none; /* Mặc định ẩn khi chưa chọn ảnh */
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    #preview-wrapper span {
-      font-size: 11px;
-      color: #aaa;
-    }
-
-    #preview-img {
-      width: 80px;
-      height: 80px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 2px solid #007aff;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-    }
-
-    .file-btn {
-      display: inline-block;
-      padding: 7px 14px;
-      background: #007aff;
-      color: #fff;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    input[type="file"] {
-      display: none;
-    }
-
-    /* KHUNG GAME CHÍNH */
-    #puzzle-container {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      grid-template-rows: repeat(6, 1fr);
-      gap: 1.5px;
-      justify-content: center;
-      background: #2c2c2e;
-      padding: 3px;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-      
-      width: 88vw; 
-      height: 88vw;
-      max-width: 420px; 
-      max-height: 420px;
-    }
-
-    @media (orientation: landscape) and (max-height: 500px) {
-      #puzzle-container {
-        width: 70vh;
-        height: 70vh;
-      }
-    }
-
-    .tile {
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 2px;
-      object-fit: cover;
-    }
-
-    .selected {
-      border: 3px solid #30d158 !important;
-      transform: scale(0.96);
-      z-index: 10;
-    }
-
-    #message {
-      font-size: 14px;
-      font-weight: bold;
-      color: #30d158;
-      margin-top: 8px;
-      min-height: 20px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Cờ Vua Đọc Lượt & Tên Người Chơi</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1e1e28;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            background: #2a2a36;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 520px;
+            width: 100%;
+        }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        .timer-box {
+            font-size: 1.2rem;
+            color: #ffbe0b;
+            background: #1e1e28;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid #ffbe0b;
+        }
+        .announcement-box {
+            background: #3a3a4c;
+            color: #4cc9f0;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            text-align: center;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(8, 60px);
+            grid-template-rows: repeat(8, 60px);
+            border: 4px solid #4a4a5a;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .square {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.15s;
+        }
+        .white-square { background-color: #eeeed2; color: #000; }
+        .black-square { background-color: #769656; color: #000; }
+        .square.selected { background-color: #baca44 !important; }
+        .square.valid-move { position: relative; }
+        .square.valid-move::after {
+            content: '';
+            width: 18px;
+            height: 18px;
+            background-color: rgba(0,0,0,0.25);
+            border-radius: 50%;
+            position: absolute;
+        }
+        .square.valid-capture { position: relative; }
+        .square.valid-capture::after {
+            content: '';
+            width: 52px;
+            height: 52px;
+            border: 4px solid rgba(255, 0, 0, 0.4);
+            border-radius: 50%;
+            position: absolute;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+        button {
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #4cc9f0;
+            color: #000;
+            transition: all 0.2s;
+        }
+        button:hover { background: #48bfe3; transform: translateY(-2px); }
+        button.activate-btn { background: #ffbe0b; }
+        
+        .modal {
+            display: flex;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background: #2a2a36;
+            padding: 25px;
+            border-radius: 10px;
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        .modal-content input {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #4a4a5a;
+            background: #1e1e28;
+            color: #fff;
+            font-size: 1rem;
+        }
+    </style>
 </head>
 <body>
 
-  <h2>Xếp Hình 6x6</h2>
-  
-  <div id="controls">
-    <!-- KHUNG HÌNH MẪU HIỂN THỊ Ở ĐÂY -->
-    <div id="preview-wrapper">
-      <span>Ảnh mẫu</span>
-      <img id="preview-img" alt="Ảnh mẫu">
+<!-- Modal Nhập Tên -->
+<div id="name-modal" class="modal">
+    <div class="modal-content">
+        <h3>Nhập Tên Người Chơi</h3>
+        <div>
+            <label style="display:block; text-align:left; margin-bottom:5px; font-size:0.9rem;">Người chơi Quân Trắng:</label>
+            <input type="text" id="player-white" value="Anh Dương">
+        </div>
+        <div>
+            <label style="display:block; text-align:left; margin-bottom:5px; font-size:0.9rem;">Người chơi Quân Đen:</label>
+            <input type="text" id="player-black" value="Đối thủ">
+        </div>
+        <button onclick="startGameWithNames()">Bắt Đầu Ván Mới</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="status-bar">
+        <span id="turn-display">Lượt đi: Trắng</span>
+        <div class="timer-box">Thời gian: <span id="timer">10</span>s</div>
     </div>
 
-    <label for="upload" class="file-btn">📷 Chọn Ảnh</label>
-    <input type="file" id="upload" accept="image/*">
-  </div>
+    <div id="announcement" class="announcement-box">Hãy bấm "Kích Hoạt Âm Thanh & Giọng Đọc" để bắt đầu</div>
 
-  <div id="puzzle-container"></div>
-  <div id="message"></div>
+    <div id="board" class="board"></div>
 
-  <script>
-    const container = document.getElementById('puzzle-container');
-    const upload = document.getElementById('upload');
-    const messageDiv = document.getElementById('message');
-    const previewWrapper = document.getElementById('preview-wrapper');
-    const previewImg = document.getElementById('preview-img');
+    <div class="controls">
+        <button id="btn-activate" onclick="enableAudioAndVoice()" class="activate-btn">🔊 Kích Hoạt Âm Thanh & Giọng Đọc</button>
+        <button onclick="openNameModal()">Ván Mới / Đổi Tên</button>
+    </div>
+</div>
 
-    const gridSize = 6;
-    let tiles = [];
-    let selectedTile = null;
+<script>
+    // --- TẠO ÂM THANH BẰNG WEB AUDIO API ---
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let vietnameseVoice = null;
 
-    upload.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+    let playerWhite = "Anh Dương";
+    let playerBlack = "Đối thủ";
 
-      messageDiv.innerText = '';
-      const imageUrl = URL.createObjectURL(file);
+    function initAudio() {
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
 
-      // Hiển thị hình mẫu ở phía trên
-      previewImg.src = imageUrl;
-      previewWrapper.style.display = 'flex';
+    function loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        vietnameseVoice = voices.find(v => v.lang.includes('vi') || v.lang.includes('VI')) || null;
+    }
 
-      const img = new Image();
-      img.src = imageUrl;
-      img.onload = () => createPuzzle(img);
-    });
+    if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
 
-    function createPuzzle(img) {
-      container.innerHTML = '';
-      tiles = [];
+    function enableAudioAndVoice() {
+        initAudio();
+        loadVoices();
+        speakText("Đã mở âm thanh. Đến lượt " + (turn === 'white' ? playerWhite : playerBlack));
+        document.getElementById('btn-activate').style.display = 'none';
+    }
 
-      const cropWidth = img.width / gridSize;
-      const cropHeight = img.height / gridSize;
+    function playSound(type) {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
 
-      for (let row = 0; row < gridSize; row++) {
-        for (let col = 0; col < gridSize; col++) {
-          const canvas = document.createElement('canvas');
-          canvas.width = 200; 
-          canvas.height = 200;
-          const ctx = canvas.getContext('2d');
-
-          ctx.drawImage(
-            img,
-            col * cropWidth, row * cropHeight, cropWidth, cropHeight,
-            0, 0, 200, 200
-          );
-
-          const tileObj = {
-            id: row * gridSize + col,
-            element: canvas
-          };
-
-          canvas.classList.add('tile');
-          canvas.addEventListener('click', () => onTileClick(tileObj));
-          tiles.push(tileObj);
+        if (type === 'move') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.exponentialRampToValueAtTime(150, now + 0.08);
+            gain.gain.setValueAtTime(0.5, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+            osc.start(now);
+            osc.stop(now + 0.08);
+        } else if (type === 'capture') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(180, now);
+            osc.frequency.exponentialRampToValueAtTime(60, now + 0.12);
+            gain.gain.setValueAtTime(0.8, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+            osc.start(now);
+            osc.stop(now + 0.12);
+        } else if (type === 'win') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.setValueAtTime(554.37, now + 0.15);
+            osc.frequency.setValueAtTime(659.25, now + 0.3);
+            gain.gain.setValueAtTime(0.5, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+            osc.start(now);
+            osc.stop(now + 0.6);
         }
-      }
-
-      const shuffledTiles = [...tiles].sort(() => Math.random() - 0.5);
-      shuffledTiles.forEach(tile => container.appendChild(tile.element));
     }
 
-    function onTileClick(tile) {
-      if (!selectedTile) {
-        selectedTile = tile;
-        tile.element.classList.add('selected');
-      } else if (selectedTile === tile) {
-        selectedTile.element.classList.remove('selected');
-        selectedTile = null;
-      } else {
-        swapTiles(selectedTile, tile);
-        selectedTile.element.classList.remove('selected');
-        selectedTile = null;
-        checkWin();
-      }
+    function speakText(text) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'vi-VN';
+        if (vietnameseVoice) utterance.voice = vietnameseVoice;
+        utterance.rate = 0.9;
+        utterance.pitch = 1.0;
+
+        window.speechSynthesis.speak(utterance);
     }
 
-    function swapTiles(tile1, tile2) {
-      const node1 = tile1.element;
-      const node2 = tile2.element;
+    // --- ĐỒNG HỒ ĐẾM NGƯỢC 10 GIÂY ---
+    let timeLeft = 10;
+    let timerInterval = null;
+    let gameOver = false;
 
-      const parent = node1.parentNode;
-      const sibling1 = node1.nextSibling === node2 ? node1 : node1.nextSibling;
+    function startTimer() {
+        if (gameOver) return;
+        clearInterval(timerInterval);
+        timeLeft = 10;
+        document.getElementById('timer').innerText = timeLeft;
 
-      node2.parentNode.insertBefore(node1, node2);
-      parent.insertBefore(node2, sibling1);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = timeLeft;
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                
+                // Đổi lượt khi hết giờ
+                turn = turn === 'white' ? 'black' : 'white';
+                const nextPlayer = turn === 'white' ? playerWhite : playerBlack;
+                
+                const announceStr = `Hết 10 giây! Đến lượt `;
+                document.getElementById('announcement').innerText = announceStr;
+                speakText(announceStr);
+
+                selectedSquare = null;
+                validMoves = [];
+                updateTurnDisplay();
+                renderBoard();
+                startTimer();
+            }
+        }, 1000);
     }
 
-    function checkWin() {
-      const currentOrder = Array.from(container.children);
-      const isWin = tiles.every((tile, index) => currentOrder[index] === tile.element);
+    // --- LOGIC BÀN CỜ ---
+    const pieces = {
+        'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚', 'p': '♟',
+        'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙'
+    };
 
-      if (isWin) {
-        messageDiv.innerText = '🎉 Hoàn thành xuất sắc!';
-      }
+    let boardState = [
+        ['r','n','b','q','k','b','n','r'],
+        ['p','p','p','p','p','p','p','p'],
+        ['','','','','','','',''],
+        ['','','','','','','',''],
+        ['','','','','','','',''],
+        ['','','','','','','',''],
+        ['P','P','P','P','P','P','P','P'],
+        ['R','N','B','Q','K','B','N','R']
+    ];
+
+    let turn = 'white';
+    let selectedSquare = null;
+    let validMoves = [];
+
+    const boardEl = document.getElementById('board');
+    const turnDisplay = document.getElementById('turn-display');
+
+    function isWhite(piece) { return piece && piece === piece.toUpperCase(); }
+    function isBlack(piece) { return piece && piece === piece.toLowerCase(); }
+
+    function updateTurnDisplay() {
+        const curPlayer = turn === 'white' ? playerWhite : playerBlack;
+        const colorText = turn === 'white' ? 'Trắng' : 'Đen';
+        turnDisplay.innerText = `Lượt:  ()`;
     }
-  </script>
+
+    function renderBoard() {
+        boardEl.innerHTML = '';
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                const square = document.createElement('div');
+                square.className = `square ${(r + c) % 2 === 0 ? 'white-square' : 'black-square'}`;
+
+                const piece = boardState[r][c];
+                if (piece) square.innerText = pieces[piece];
+
+                if (selectedSquare && selectedSquare.r === r && selectedSquare.c === c) {
+                    square.classList.add('selected');
+                }
+
+                const move = validMoves.find(m => m.r === r && m.c === c);
+                if (move) {
+                    square.classList.add(move.capture ? 'valid-capture' : 'valid-move');
+                }
+
+                square.addEventListener('click', () => handleSquareClick(r, c));
+                boardEl.appendChild(square);
+            }
+        }
+    }
+
+    function handleSquareClick(r, c) {
+        if (gameOver) return;
+        initAudio();
+        const piece = boardState[r][c];
+
+        if (selectedSquare) {
+            const move = validMoves.find(m => m.r === r && m.c === c);
+            if (move) {
+                executeMove(selectedSquare.r, selectedSquare.c, r, c, move.capture);
+                selectedSquare = null;
+                validMoves = [];
+                return;
+            }
+        }
+
+        if (piece && ((turn === 'white' && isWhite(piece)) || (turn === 'black' && isBlack(piece)))) {
+            selectedSquare = { r, c };
+            validMoves = getBasicMoves(r, c, piece);
+        } else {
+            selectedSquare = null;
+            validMoves = [];
+        }
+
+        renderBoard();
+    }
+
+    function getBasicMoves(r, c, piece) {
+        const moves = [];
+        const type = piece.toLowerCase();
+        const isW = isWhite(piece);
+
+        const directions = {
+            'r': [[1,0], [-1,0], [0,1], [0,-1]],
+            'n': [[-2,-1], [-2,1], [-1,-2], [-1,2], [1,-2], [1,2], [2,-1], [2,1]],
+            'b': [[1,1], [1,-1], [-1,1], [-1,-1]],
+            'q': [[1,0], [-1,0], [0,1], [0,-1], [1,1], [1,-1], [-1,1], [-1,-1]],
+            'k': [[1,0], [-1,0], [0,1], [0,-1], [1,1], [1,-1], [-1,1], [-1,-1]]
+        };
+
+        if (type === 'p') {
+            const dr = isW ? -1 : 1;
+            if (r + dr >= 0 && r + dr < 8 && !boardState[r + dr][c]) {
+                moves.push({ r: r + dr, c, capture: false });
+            }
+            [-1, 1].forEach(dc => {
+                if (c + dc >= 0 && c + dc < 8) {
+                    const target = boardState[r + dr]?.[c + dc];
+                    if (target && ((isW && isBlack(target)) || (!isW && isWhite(target)))) {
+                        moves.push({ r: r + dr, c: c + dc, capture: true });
+                    }
+                }
+            });
+        } else {
+            const dirs = directions[type];
+            dirs.forEach(([dr, dc]) => {
+                let nr = r + dr, nc = c + dc;
+                if (type === 'n' || type === 'k') {
+                    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+                        const target = boardState[nr][nc];
+                        if (!target) moves.push({ r: nr, c: nc, capture: false });
+                        else if ((isW && isBlack(target)) || (!isW && isWhite(target))) {
+                            moves.push({ r: nr, c: nc, capture: true });
+                        }
+                    }
+                } else {
+                    while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+                        const target = boardState[nr][nc];
+                        if (!target) {
+                            moves.push({ r: nr, c: nc, capture: false });
+                        } else {
+                            if ((isW && isBlack(target)) || (!isW && isWhite(target))) {
+                                moves.push({ r: nr, c: nc, capture: true });
+                            }
+                            break;
+                        }
+                        nr += dr; nc += dc;
+                    }
+                }
+            });
+        }
+        return moves;
+    }
+
+    function executeMove(fromR, fromC, toR, toC, isCapture) {
+        const movedPiece = boardState[fromR][fromC];
+        const capturedPiece = boardState[toR][toC];
+
+        boardState[toR][toC] = movedPiece;
+        boardState[fromR][fromC] = '';
+
+        // Kiểm tra ăn Vua (Thắng)
+        if (capturedPiece && capturedPiece.toLowerCase() === 'k') {
+            gameOver = true;
+            clearInterval(timerInterval);
+            playSound('win');
+            
+            const winner = turn === 'white' ? playerWhite : playerBlack;
+            const winMessage = `Chúc mừng  đã chiến thắng!`;
+            document.getElementById('announcement').innerText = `🏆 `;
+            speakText(winMessage);
+
+            renderBoard();
+            return;
+        }
+
+        // Âm thanh di chuyển
+        playSound(isCapture ? 'capture' : 'move');
+
+        // Đổi lượt
+        const lastPlayer = turn === 'white' ? playerWhite : playerBlack;
+        turn = turn === 'white' ? 'black' : 'white';
+        const nextPlayer = turn === 'white' ? playerWhite : playerBlack;
+
+        updateTurnDisplay();
+
+        // Đọc lượt tiếp theo
+        const speakMsg = `Đã đi xong. Đến lượt `;
+        document.getElementById('announcement').innerText = ` đã đi. Đến lượt `;
+        speakText(speakMsg);
+
+        renderBoard();
+        startTimer();
+    }
+
+    function openNameModal() {
+        document.getElementById('name-modal').style.display = 'flex';
+    }
+
+    function startGameWithNames() {
+        playerWhite = document.getElementById('player-white').value.trim() || "Anh Dương";
+        playerBlack = document.getElementById('player-black').value.trim() || "Đối thủ";
+        
+        document.getElementById('name-modal').style.display = 'none';
+
+        boardState = [
+            ['r','n','b','q','k','b','n','r'],
+            ['p','p','p','p','p','p','p','p'],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['P','P','P','P','P','P','P','P'],
+            ['R','N','B','Q','K','B','N','R']
+        ];
+        turn = 'white';
+        selectedSquare = null;
+        validMoves = [];
+        gameOver = false;
+
+        updateTurnDisplay();
+        
+        const startMsg = `Ván mới bắt đầu. Đến lượt `;
+        document.getElementById('announcement').innerText = startMsg;
+        speakText(startMsg);
+
+        renderBoard();
+        startTimer();
+    }
+
+    // Khởi tạo
+    updateTurnDisplay();
+    renderBoard();
+</script>
+
 </body>
 </html>
